@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Channel Index</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#18202f;--mute:#667085;--line:#dfe3ea;--acc:#2447d6;--acc-ink:#fff;--ok:#1f8a5b;--warn:#b54708;--hdr:230px}
+@media(prefers-color-scheme:dark){:root{--bg:#10141c;--card:#181e29;--ink:#e8ecf3;--mute:#9aa4b5;--line:#2a3242;--acc:#7b94ff;--acc-ink:#0c1020;--ok:#4cc38a;--warn:#f0a35a}}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--hdr)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;cursor:pointer}
+button.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button.d{color:var(--warn)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+#chan{flex:1}
+#q{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;margin:8px 0}
+.ctl{display:flex;gap:8px}
+.ctl select{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;padding:0 10px;min-height:44px;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+nav{display:flex;gap:2px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{min-height:40px;min-width:36px;padding:0 6px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:700}
+nav button small{font-weight:400;font-size:10px;color:var(--mute)}
+nav button:disabled{opacity:.25}
+main{max-width:820px;margin:0 auto;padding:12px}
+.stats{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.stats .n{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
+.stats b{color:var(--ink)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:10px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+.meta{font-size:13px;color:var(--mute)}
+.msg{padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;font-size:14px}
+.msg.err{border-color:var(--warn);color:var(--warn)}
+h2.g{display:flex;align-items:baseline;gap:10px;margin:22px 0 6px;font-size:28px;font-weight:800;letter-spacing:-.02em}
+h2.g span{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0}
+ul{list-style:none;margin:0;padding:0}
+.v{display:flex;gap:6px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 2px;margin-bottom:6px;content-visibility:auto;contain-intrinsic-size:auto 86px}
+.v.w{background:transparent;border-style:dashed}
+.v.w .ti{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.v.w img{opacity:.45;filter:grayscale(1)}
+.ck{display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;cursor:pointer}
+.ck input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--mute);border-radius:8px;background:var(--card) center/18px no-repeat;cursor:pointer}
+.ck input:checked{background-color:var(--ok);border-color:var(--ok);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E")}
+.th{position:relative;flex:none;width:104px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--line);margin-top:2px}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.dur{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;padding:1px 5px;border-radius:4px}
+.tx{flex:1;min-width:0}
+.ti{display:block;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.me{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--mute);margin-top:3px}
+.tag{color:var(--acc);font-weight:700}
+.tag.u{color:var(--warn)}
+.go{display:inline-block;margin-top:2px;font-size:13px;color:var(--acc);font-weight:600;padding:4px 0}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+dialog{width:min(560px,94vw);max-height:90vh;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{margin:0 0 6px}
+dialog section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+dialog input[type=text],dialog input[type=password]{width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;margin:6px 0}
+dialog ol{padding-left:20px;margin:6px 0;font-size:14px}
+dialog .row{flex-wrap:wrap;margin-top:6px}
+.vc{color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+dialog textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font:13px ui-monospace,monospace;color:inherit;margin:6px 0}
+dialog pre{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;margin:6px 0}
+#cstat.err{color:var(--warn)}
+details#adv{margin-top:6px}
+#adv summary{min-height:40px;display:flex;align-items:center;color:var(--acc);font-weight:600;cursor:pointer}
+.adv{flex-wrap:wrap}
+.adv select,.adv input[type=text]{flex:1 1 120px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px}
+.cs{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+.cs input{width:20px;height:20px}
+.sr #q{width:auto;flex:1}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cal-h input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.cal .wd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
+.cal .dy{min-height:52px;padding:4px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.cal .dy.e{background:transparent;border-color:transparent}
+.cal .dy.z{color:var(--mute);background:transparent}
+.cal .dy b{font-size:12px;background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:0 7px}
+.cal .dy.dn b{background:var(--ok);color:#fff}
+.cal .dy.sel{outline:3px solid var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:20;max-width:90vw}
+@media(min-width:560px){.th{width:128px}}
+body[data-view=all] :is(.ctl,#adv,#az,#vw),body[data-view=date] :is(#sort,#az){display:none}
+.more{display:block;width:100%;margin-top:10px}
+@media(max-width:559px){.sr{flex-wrap:wrap}.sr #q{flex-basis:100%;margin-bottom:0}.sr .seg{width:100%;margin-bottom:8px}.sr .seg button{flex:1}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="row">
+    <select id="chan" aria-label="Channel"></select>
+    <button id="add" title="Add a channel">Add</button>
+    <button id="cfg" title="Settings and data">Data</button>
+  </div>
+  <div class="row sr"><input id="q" type="search" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
+    <div class="seg" id="vw" role="group" aria-label="View"><button data-v="list" aria-pressed="true">List</button><button data-v="date" aria-pressed="false">By date</button><button data-v="cal" aria-pressed="false">Calendar</button></div></div>
+  <div class="ctl">
+    <select id="sort" aria-label="Sort">
+      <option value="az">A–Z</option>
+      <option value="za">Z–A</option>
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+      <option value="short">Shortest first</option>
+      <option value="long">Longest first</option>
+      <option value="pop">Most popular</option>
+      <option value="unpop">Least popular</option>
+    </select>
+    <div class="seg" id="flt" role="group" aria-label="Filter">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="un" aria-pressed="false">Unwatched</button>
+      <button data-f="w" aria-pressed="false">Watched</button>
+    </div>
+  </div>
+  <details id="adv"><summary>Custom filter</summary>
+    <div class="ctl adv">
+      <select id="afield" aria-label="Field"><option value="dur">Duration</option><option value="title">Title</option><option value="date">Upload date</option></select>
+      <select id="amode" aria-label="Match type"><option value="contains">contains</option><option value="starts">starts with</option><option value="ends">ends with</option><option value="equals">equals</option></select>
+      <input id="aval" type="text" placeholder="e.g. 3 (matches 3:05, 12:34)" autocapitalize="off" autocorrect="off" aria-label="Text to match">
+      <label class="cs"><input type="checkbox" id="acase"> Match case</label>
+    </div></details>
+  <nav id="az" aria-label="Jump to letter"></nav>
+</header>
+
+<main>
+  <div id="top"></div>
+  <div id="list"></div>
+</main>
+
+<dialog id="dAdd">
+  <h3>Add a channel</h3>
+  <p class="meta">Paste a channel URL, an @handle, or a channel ID (starts with UC).</p>
+  <input id="chIn" type="text" placeholder="https://youtube.com/@name" autocapitalize="off" autocorrect="off">
+  <div class="row"><button class="p" id="chGo">Import channel</button><button id="chX">Cancel</button></div>
+</dialog>
+
+<dialog id="dCfg">
+  <h3>Settings and data</h3>
+  <section style="border:0;margin:0;padding:0">
+    <b>YouTube Data API key</b>
+    <p class="meta">Free. Needed to list every upload. Stored only in this browser.</p>
+    <input id="key" type="password" placeholder="Paste API key" autocomplete="off">
+    <details><summary class="meta">How to get a key</summary>
+      <ol>
+        <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> and create a project.</li>
+        <li>Go to APIs &amp; Services, Library. Enable <b>YouTube Data API v3</b>.</li>
+        <li>Go to Credentials, Create credentials, API key.</li>
+        <li>Optional: restrict it to YouTube Data API v3 and to your site's address.</li>
+        <li>Paste it above. Importing 1,000 videos costs about 40 of the 10,000 free daily units.</li>
+      </ol>
+    </details>
+    <div class="row"><button class="p" id="keySave">Save key</button></div>
+  </section>
+  <section>
+    <b>Current channel</b>
+    <div class="row">
+      <button id="csv">Export CSV</button>
+      <button id="rm" class="d">Remove channel data</button>
+    </div>
+  </section>
+  <section id="cloud">
+    <b>Cloud sync (Firebase)</b>
+    <p class="meta" id="cstat">Not connected.</p>
+    <details><summary class="meta">Setup steps (one time)</summary>
+      <ol>
+        <li>Go to <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, Add project (analytics off).</li>
+        <li>Build, Authentication, Get started, enable <b>Email/Password</b>.</li>
+        <li>Build, Firestore Database, Create database (production mode, any region).</li>
+        <li>Firestore, Rules tab: replace the rules with the ones below and Publish.</li>
+        <li>Project settings (gear), Your apps, add a Web app (&lt;/&gt;), and copy the <b>firebaseConfig</b>.</li>
+        <li>Paste it below, Save config, then create an account. Use the same login on every device.</li>
+      </ol>
+      <pre id="rules">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre>
+      <button id="copyRules">Copy rules</button>
+    </details>
+    <textarea id="fbcfg" rows="4" placeholder="Paste firebaseConfig here" autocapitalize="off" autocorrect="off"></textarea>
+    <div class="row"><button id="fbsave">Save config</button></div>
+    <div id="authBox" hidden>
+      <input id="em" type="text" placeholder="Email" autocapitalize="off" autocorrect="off">
+      <input id="pw" type="password" placeholder="Password (6+ characters)">
+      <div class="row"><button class="p" id="si">Sign in</button><button id="su">Create account</button></div>
+    </div>
+    <div id="outBox" class="row" hidden><button class="p" id="syncNow">Sync now</button><button id="so">Sign out</button></div>
+  </section>
+  <section>
+    <b>Backup (all channels)</b>
+    <div class="row">
+      <button id="bk">Download JSON</button>
+      <button id="rs">Restore JSON</button>
+      <input id="rsf" type="file" accept="application/json,.json" hidden>
+    </div>
+  </section>
+  <section><div class="row"><button id="cfgX">Close</button></div></section>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const LS='ytt:v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=new Intl.Collator('en',{sensitivity:'base',numeric:true});
+let S=load(),sort='az',flt='all',query='',busy=false,note=null;
+let view='list',calMonth=null,calDay=null,adv={f:'dur',m:'contains',v:'',c:false};
+const p2=n=>String(n).padStart(2,'0');
+const TZ='Asia/Manila';
+const dfmt=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+const dkey=iso=>dfmt.format(new Date(iso));
+const today=()=>dkey(Date.now());
+const longDay=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'});
+const fmtTime=iso=>new Date(iso).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+const PAGE=50,FRESH=15*60*1000;
+let lim=PAGE,checking=false,cnote=null,all=false;
+try{all=localStorage.getItem('ytt:all')==='1'}catch(e){}
+function setAll(x){all=x;lim=PAGE;try{localStorage.setItem('ytt:all',x?'1':'0')}catch(e){}}
+function advMatch(v){
+  if(!adv.v)return true;
+  let t=adv.f==='dur'?fmtDur(v.d):adv.f==='title'?v.t:(v.p?dkey(v.p):''),n=adv.v;
+  if(!adv.c){t=t.toLowerCase();n=n.toLowerCase()}
+  return adv.m==='contains'?t.includes(n):adv.m==='starts'?t.startsWith(n):adv.m==='ends'?t.endsWith(n):t===n;
+}
+
+function load(){return{key:'',active:null,channels:{}}}
+/* storage: IndexedDB (large quota) with localStorage fallback */
+let dbp=null,useLS=false,svt,warned=false;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('ytt-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function db(){return dbp=dbp||idb()}
+function dbGet(k){return db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}
+function dbSet(k,v){return db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('Could not save: browser storage is full or blocked. Download a JSON backup.')}}}
+function flush(){clearTimeout(svt);if(useLS)return lsSave();dbSet('state',S).catch(()=>{useLS=true;lsSave()})}
+function save(){clearTimeout(svt);svt=setTimeout(flush,150)}
+async function initStore(){
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  let st=null,old=null;
+  try{st=await dbGet('state')}catch(e){useLS=true}
+  try{old=JSON.parse(localStorage.getItem(LS))}catch(e){}
+  if(!st&&old&&old.channels)st=old;
+  if(st&&st.channels)S=st;
+  if(!useLS){try{await dbSet('state',S);if(old)localStorage.removeItem(LS)}catch(e){useLS=true}}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+window.addEventListener('pagehide',flush);
+const cur=()=>S.channels[S.active];
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
+
+/* ---------- API ---------- */
+async function api(ep,p){
+  const u=new URL('https://www.googleapis.com/youtube/v3/'+ep);
+  Object.entries({...p,key:S.key}).forEach(([k,v])=>v!=null&&u.searchParams.set(k,v));
+  let r;try{r=await fetch(u)}catch(e){throw new Error('Network error. Check your connection and try again.')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=(j.error&&j.error.message)||('HTTP '+r.status);
+    throw new Error(r.status===403?'YouTube refused the request: '+m+' (quota used up, or the key is restricted).':'YouTube API error: '+m)}
+  return j;
+}
+async function resolve(input){
+  let q=input.trim(),id=null,handle=null,user=null,term=null;
+  if(/^UC[\w-]{22}$/.test(q))id=q;
+  else if(/^(https?:\/\/|(www\.|m\.)?youtube\.com)/i.test(q)){
+    const u=new URL(/^https?:/i.test(q)?q:'https://'+q),s=u.pathname.split('/').filter(Boolean);
+    if(s[0]==='channel')id=s[1];
+    else if(s[0]&&s[0][0]==='@')handle=s[0].slice(1);
+    else if(s[0]==='user')user=s[1];
+    else if(s[0]==='c')term=s[1];
+    else throw new Error('Use a channel URL (youtube.com/@name or /channel/UC…), not a video link.');
+  } else {handle=q.replace(/^@/,'');term=handle}
+  const get=async p=>{const j=await api('channels',{part:'snippet,contentDetails',...p});return j.items&&j.items[0]};
+  let ch=null;
+  if(id)ch=await get({id});
+  if(!ch&&handle)ch=await get({forHandle:handle});
+  if(!ch&&user)ch=await get({forUsername:user});
+  if(!ch&&term){const j=await api('search',{part:'snippet',type:'channel',q:term,maxResults:1});
+    const f=j.items&&j.items[0];if(f)ch=await get({id:f.snippet.channelId||f.id.channelId})}
+  if(!ch)throw new Error('Channel not found. Check the URL, handle, or ID.');
+  return{id:ch.id,title:ch.snippet.title,handle:ch.snippet.customUrl||'',uploads:ch.contentDetails.relatedPlaylists.uploads};
+}
+const secs=iso=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};
+const fmtDur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(x)}`:`${m}:${p(x)}`};
+const fmtViews=n=>n.toLocaleString()+' views';
+const fmtDate=iso=>iso?new Date(iso).toLocaleDateString(undefined,{timeZone:TZ,year:'numeric',month:'short',day:'numeric'}):'';
+
+async function refresh(){
+  const c=cur();if(!c||busy)return;
+  if(!S.key){openCfg();toast('Add your API key first.');return}
+  busy=true;note={t:'Starting import…'};
+  Object.values(c.videos).forEach(v=>delete v.n); // clear previous "new" flags
+  const seen=new Set();let tok,added=0,ok=false;
+  try{
+    do{
+      const j=await api('playlistItems',{part:'contentDetails',playlistId:c.uploads,maxResults:50,pageToken:tok});
+      const ids=j.items.map(i=>i.contentDetails.videoId).filter(Boolean);
+      ids.forEach(i=>seen.add(i));
+      if(ids.length){
+        const d=await api('videos',{part:'snippet,contentDetails,statistics',id:ids.join(','),maxResults:50});
+        d.items.forEach(it=>{
+          const old=c.videos[it.id],views=it.statistics&&it.statistics.viewCount!=null?+it.statistics.viewCount:0;
+          if(old&&!old.x){old.c=views;return}
+          c.videos[it.id]={t:it.snippet.title,p:it.snippet.publishedAt,d:secs(it.contentDetails.duration),c:views,...(!old&&c.lastUpdated?{n:1}:{})};
+          if(!old)added++;
+        });
+      }
+      tok=j.nextPageToken;
+      note={t:`Importing… ${seen.size} videos found`};save();render();
+    }while(tok);
+    ok=true;
+  }catch(e){
+    note={t:`Import incomplete: ${e.message} Videos found so far were saved. Press Refresh to continue.`,err:1};
+  }
+  if(ok){
+    Object.keys(c.videos).forEach(i=>{if(!seen.has(i))c.videos[i].x=1;else delete c.videos[i].x});
+    c.lastUpdated=new Date().toISOString();
+    note={t:added&&c.lastUpdated?`Done. ${added} new video${added>1?'s':''} found.`:'Done. No new videos.'};
+  }
+  c.vdirty=true;busy=false;save();render();schedSync();
+}
+
+/* ---------- view ---------- */
+const nk=t=>{const n=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return n.replace(/^[^a-z0-9\p{L}]+/u,'')||n};
+const grp=k=>/^[a-z]/.test(k)?k[0].toUpperCase():'#';
+const letters=['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+
+function rowHtml(v,o={}){const url='https://www.youtube.com/watch?v='+v.id;
+    return `<li class="v${v.w?' w':''}"><label class="ck"><input type="checkbox" data-id="${v.id}" ${o.cid?`data-c="${o.cid}"`:''} ${v.w?'checked':''} aria-label="Watched: ${esc(v.t)}"></label>
+    <a class="th" href="${url}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg"><span class="dur">${fmtDur(v.d)}</span></a>
+    <div class="tx"><a class="ti" href="${url}" target="_blank" rel="noopener">${esc(v.t)}</a>
+    <div class="me">${o.ch?`<span class="vc">${esc(o.ch)}</span><span>${fmtTime(v.p)}</span>`:`<span>${fmtDate(v.p)}</span>`}<span>${fmtDur(v.d)}</span>${v.c!=null?'<span class="vc">'+fmtViews(v.c)+'</span>':'<span>views: loading</span>'}${v.d<=60?'<span>Short</span>':''}${v.n?'<span class="tag">New</span>':''}${v.x?'<span class="tag u">No longer public</span>':''}</div>
+    <a class="go" href="${url}" target="_blank" rel="noopener">Open on YouTube</a></div></li>`}
+function renderAll(){
+  const t=today(),q=query.trim().toLowerCase(),l=[];
+  Object.entries(S.channels).forEach(([cid,c])=>Object.entries(c.videos).forEach(([id,v])=>{
+    if(v.p&&!v.x&&(!q||v.t.toLowerCase().includes(q)))l.push({v:{id,...v,w:!!c.watched[id]},o:{cid,ch:c.title}})}));
+  l.sort((a,b)=>b.v.p.localeCompare(a.v.p));
+  const nt=l.filter(x=>dkey(x.v.p)===t).length;
+  let h=`<div class="stats"><div class="row" style="justify-content:space-between"><span class="meta">All channels<br><b>${nt}</b> video${nt===1?'':'s'} today</span><button class="p" id="chk" ${checking||busy?'disabled':''}>${checking?'Checking…':'Refresh'}</button></div></div>`;
+  if(!S.key)h+='<div class="msg err">Add your API key under Data to check for new videos.</div>';
+  if(cnote)h+=`<div class="msg err">${esc(cnote)}</div>`;
+  const head=k=>`<h2 class="g" style="font-size:20px">${k===t?'Today':longDay(k)}</h2>`;
+  if(!nt)h+=head(t)+`<div class="empty">${checking?'Checking for new videos…':q?'No videos from today match.':'No new videos today.'}</div>`;
+  let last=null;
+  l.slice(0,Math.max(lim,nt)).forEach(x=>{const k=dkey(x.v.p);
+    if(k!==last){h+=(last?'</ul>':'')+head(k)+'<ul>';last=k}
+    h+=rowHtml(x.v,x.o)});
+  if(last)h+='</ul>';
+  if(l.length>Math.max(lim,nt))h+='<button class="more" id="more">Load more</button>';
+  $('#list').innerHTML=h;
+}
+function dateHtml(l){
+  const s=l.filter(v=>v.p).sort((a,b)=>b.p.localeCompare(a.p));
+  if(!s.length)return'<div class="empty">No videos to show.</div>';
+  const t=today();let h='',last=null;
+  s.slice(0,lim).forEach(v=>{const k=dkey(v.p);
+    if(k!==last){h+=(last?'</ul>':'')+`<h2 class="g" style="font-size:20px">${k===t?'Today':longDay(k)}</h2><ul>`;last=k}
+    h+=rowHtml(v)});
+  h+='</ul>';
+  if(s.length>lim)h+='<button class="more" id="more">Load more</button>';
+  return h;
+}
+/* quick check: newest uploads only, about 2 quota units per channel */
+async function check(force){
+  if(checking||busy||!S.key)return;
+  const due=Object.values(S.channels).filter(c=>c.uploads&&(force||!c.checked||Date.now()-c.checked>FRESH));
+  if(!due.length)return;
+  checking=busy=true;cnote=null;render();
+  const failed=[];
+  for(const c of due){
+    try{
+      let tok,more;const had=Object.keys(c.videos).length>0;
+      do{
+        const j=await api('playlistItems',{part:'contentDetails',playlistId:c.uploads,maxResults:50,pageToken:tok});
+        const ids=j.items.map(i=>i.contentDetails.videoId).filter(Boolean),fresh=ids.filter(i=>!c.videos[i]);
+        let oldest='';
+        if(fresh.length){
+          const d=await api('videos',{part:'snippet,contentDetails,statistics',id:fresh.join(',')});
+          d.items.forEach(it=>{const p=it.snippet.publishedAt;
+            c.videos[it.id]={t:it.snippet.title,p,d:secs(it.contentDetails.duration),c:+((it.statistics||{}).viewCount||0),...(c.lastUpdated?{n:1}:{})};
+            if(!oldest||p<oldest)oldest=p});
+          c.vdirty=true;
+        }
+        tok=j.nextPageToken;
+        more=tok&&fresh.length===ids.length&&(had||(oldest&&dkey(oldest)===today()));
+      }while(more);
+      c.checked=Date.now();
+    }catch(e){failed.push(c.title+': '+e.message);if(/refused|Network/.test(e.message))break}
+  }
+  if(failed.length)cnote='Could not check every channel. '+failed[0];
+  checking=busy=false;save();render();schedSync();
+}
+function setView(v){view=v;lim=PAGE;document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+
+function render(){
+  renderChan();
+  document.body.dataset.view=cur()?(all?'all':view):'';
+  if(all&&cur()){renderAll();document.documentElement.style.setProperty('--hdr',($('#hdr').offsetHeight+8)+'px');saveUI();return}
+  const c=cur(),L=$('#list');
+  if(!c){
+    $('#az').innerHTML='';
+    L.innerHTML=`<div class="empty"><p><b>Track every video of a channel, A to Z.</b></p><p>1. Press Data and paste a free YouTube Data API key.<br>2. Press Add and paste a channel URL.</p><button class="p" onclick="document.querySelector('#add').click()">Add a channel</button></div>`;
+    return;
+  }
+  const all=Object.entries(c.videos).map(([id,v])=>({id,...v,w:!!c.watched[id],k:nk(v.t)}));
+  const total=all.length,wc=all.filter(v=>v.w).length,pct=total?Math.round(wc/total*100):0;
+  const q=query.trim().toLowerCase();
+  let l=all.filter(v=>(flt==='all'||(flt==='w')===v.w)&&(!q||v.t.toLowerCase().includes(q))&&advMatch(v));
+  const cmp={az:(a,b)=>col.compare(a.k,b.k)||col.compare(a.t,b.t),za:(a,b)=>col.compare(b.k,a.k)||col.compare(b.t,a.t),
+    new:(a,b)=>(b.p||'').localeCompare(a.p||''),old:(a,b)=>(a.p||'').localeCompare(b.p||''),
+    short:(a,b)=>a.d-b.d,long:(a,b)=>b.d-a.d,
+    pop:(a,b)=>(b.c||0)-(a.c||0)||col.compare(a.k,b.k),unpop:(a,b)=>(a.c||0)-(b.c||0)||col.compare(a.k,b.k)}[sort];
+  l.sort(cmp);
+  const nw=all.filter(v=>v.n).length,counts={};
+  l.forEach(v=>{const g=grp(v.k);counts[g]=(counts[g]||0)+1});
+  $('#az').innerHTML=letters.map(x=>`<button data-l="${x}" ${counts[x]?'':'disabled'} aria-label="Letter ${x}">${x}<small>${counts[x]||0}</small></button>`).join('');
+
+  let h=`<div class="stats"><div class="n"><span><b>${total}</b> videos</span><span><b>${wc}</b> watched</span><span><b>${total-wc}</b> unwatched</span><span><b>${pct}%</b> done</span>${l.length!==total?`<span>Showing <b>${l.length}</b></span>`:''}</div>
+  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="meta">${esc(c.title)}<br>Last updated: ${c.lastUpdated?new Date(c.lastUpdated).toLocaleString():'never'}</span>
+  <button class="p" id="ref" ${busy?'disabled':''}>${busy?'Refreshing…':'Refresh channel'}</button></div></div>`;
+  if(note)h+=`<div class="msg ${note.err?'err':''}">${esc(note.t)}</div>`;
+  if((sort==='pop'||sort==='unpop')&&all.some(v=>v.c==null))h+='<div class="msg">View counts are missing for some videos. Press Refresh channel once to load them.</div>';
+  if(nw)h+=`<div class="msg"><b>${nw}</b> new since the last refresh (marked New).</div>`;
+  if(view==='cal'){h+=calHtml(l,rowHtml)}
+  else if(view==='date'){h+=dateHtml(l)}
+  else{
+    if(!l.length)h+=`<div class="empty">${total?'No videos match.':'No videos yet. Press Refresh channel.'}</div>`;
+    let last=null;const alpha=sort==='az'||sort==='za';
+    h+='<ul>';
+    l.forEach(v=>{
+      if(alpha){const g=grp(v.k);if(g!==last){h+=`</ul><h2 class="g" id="g-${g==='#'?'num':g}">${g}<span>${counts[g]} video${counts[g]>1?'s':''}</span></h2><ul>`;last=g}}
+      h+=rowHtml(v);
+    });
+    h+='</ul>';
+  }
+  $('#az').style.display=view==='cal'?'none':'';
+  $('#adv summary').textContent='Custom filter'+(adv.v?' (on)':'');
+  L.innerHTML=h.replace(/<ul><\/ul>/g,'');
+  document.documentElement.style.setProperty('--hdr',($('#hdr').offsetHeight+8)+'px');
+  saveUI();
+}
+function calHtml(l,rowHtml){
+  const by={};
+  l.forEach(v=>{if(v.p){const k=dkey(v.p);(by[k]=by[k]||[]).push(v)}});
+  Object.values(by).forEach(a=>a.sort((x,y)=>x.p.localeCompare(y.p)));
+  if(!calMonth){const ks=Object.keys(by).sort();calMonth=(ks.length?ks[ks.length-1]:dkey(new Date().toISOString())).slice(0,7)}
+  const [y,m]=calMonth.split('-').map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
+  let h=`<div class="cal-h"><button data-cm="-1" aria-label="Previous month">&lsaquo;</button><input type="month" id="mpick" value="${calMonth}" aria-label="Month"><button data-cm="1" aria-label="Next month">&rsaquo;</button></div><div class="cal">`;
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>h+=`<div class="wd">${d}</div>`);
+  for(let i=0;i<first;i++)h+='<div class="dy e"></div>';
+  for(let d=1;d<=dim;d++){
+    const k=calMonth+'-'+p2(d),a=by[k];
+    if(a)h+=`<button class="dy${a.every(v=>v.w)?' dn':''}${calDay===k?' sel':''}" data-day="${k}" aria-label="${a.length} video${a.length>1?'s':''} on ${k}"><span>${d}</span><b>${a.length}</b></button>`;
+    else h+=`<div class="dy z"><span>${d}</span></div>`;
+  }
+  h+='</div>';
+  let show,label;
+  if(calDay&&calDay.startsWith(calMonth)&&by[calDay]){show=by[calDay];label=new Date(calDay+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+  else{show=[];Object.keys(by).filter(k=>k.startsWith(calMonth)).sort().forEach(k=>show.push(...by[k]));label=new Date(y,m-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})}
+  h+=show.length?`<h2 class="g" style="font-size:20px">${label}<span>${show.length} video${show.length>1?'s':''}</span></h2><ul>${show.map(rowHtml).join('')}</ul>`:'<div class="empty">No videos posted this month.</div>';
+  return h;
+}
+async function loadViews(){
+  const c=cur();if(!c||busy||!S.key)return;
+  const ids=Object.keys(c.videos).filter(i=>c.videos[i].c==null);
+  if(!ids.length)return;
+  busy=true;note={t:'Loading view counts…'};render();
+  try{
+    for(let i=0;i<ids.length;i+=50){
+      const part=ids.slice(i,i+50),got=new Set();
+      const d=await api('videos',{part:'statistics',id:part.join(','),maxResults:50});
+      d.items.forEach(it=>{got.add(it.id);c.videos[it.id].c=it.statistics&&it.statistics.viewCount!=null?+it.statistics.viewCount:0});
+      part.forEach(id=>{if(!got.has(id))c.videos[id].c=0});
+      save();
+    }
+    note=null;
+  }catch(e){note={t:'Could not load view counts: '+e.message,err:1}}
+  c.vdirty=true;busy=false;save();render();schedSync();
+}
+function renderChan(){
+  const s=$('#chan'),ids=Object.keys(S.channels).sort((a,b)=>col.compare(S.channels[a].title,S.channels[b].title));
+  s.innerHTML=ids.length?`<option value="*" ${all?'selected':''}>All channels</option>`+ids.map(i=>`<option value="${i}" ${!all&&i===S.active?'selected':''}>${esc(S.channels[i].title)}</option>`).join(''):'<option>No channels yet</option>';
+  s.disabled=!ids.length;
+}
+
+/* ---------- events ---------- */
+$('#list').addEventListener('change',e=>{
+  if(e.target.id==='mpick'){if(e.target.value){calMonth=e.target.value;calDay=null;render()}return}
+  const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+  const c=S.channels[e.target.dataset.c||S.active];if(e.target.checked)c.watched[id]=1;else delete c.watched[id];(c.wt=c.wt||{})[id]=(e.target.checked?1:-1)*Date.now();schedSync();
+  save();render();
+});
+$('#list').addEventListener('click',e=>{
+  if(e.target.id==='ref')return refresh();
+  if(e.target.id==='chk')return check(true);
+  if(e.target.id==='more'){lim+=PAGE;return render()}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cm){const [y,m]=calMonth.split('-').map(Number),d=new Date(y,m-1+Number(b.dataset.cm),1);calMonth=d.getFullYear()+'-'+p2(d.getMonth()+1);calDay=null;render()}
+  else if(b.dataset.day){calDay=calDay===b.dataset.day?null:b.dataset.day;render()}
+});
+$('#vw').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;setView(v);render();window.scrollTo(0,0)});
+const PH={dur:'e.g. 3 (matches 3:05, 12:34)',title:'Text in the title',date:'e.g. 2024-05'};
+['afield','amode','aval','acase'].forEach(id=>{const f=()=>{
+  adv={f:$('#afield').value,m:$('#amode').value,v:$('#aval').value,c:$('#acase').checked};
+  $('#aval').placeholder=PH[adv.f];calDay=null;render()};
+  $('#'+id).addEventListener('input',f);$('#'+id).addEventListener('change',f)});
+$('#adv').addEventListener('toggle',()=>setTimeout(()=>document.documentElement.style.setProperty('--hdr',($('#hdr').offsetHeight+8)+'px'),0));
+$('#q').addEventListener('input',e=>{query=e.target.value;lim=PAGE;render()});
+$('#sort').addEventListener('change',e=>{sort=e.target.value;render();window.scrollTo(0,0)});
+$('#flt').addEventListener('click',e=>{const f=e.target.dataset.f;if(!f)return;flt=f;lim=PAGE;
+  document.querySelectorAll('#flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));render()});
+$('#az').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(sort!=='az'&&sort!=='za'){sort='az';$('#sort').value='az';render()}
+  const el=document.getElementById('g-'+(b.dataset.l==='#'?'num':b.dataset.l));if(el)el.scrollIntoView({behavior:'auto',block:'start'});
+});
+$('#chan').addEventListener('change',e=>{saveUI(window.scrollY);if(e.target.value==='*'){setAll(true);render();window.scrollTo(0,0);check(false);return}setAll(false);S.active=e.target.value;note=null;save();restoreUI();render();restoreScroll();loadViews()});
+$('#add').onclick=()=>{$('#chIn').value='';$('#dAdd').showModal();$('#chIn').focus()};
+$('#chX').onclick=()=>$('#dAdd').close();
+$('#chGo').onclick=async()=>{
+  const v=$('#chIn').value.trim();if(!v)return;
+  if(!S.key){$('#dAdd').close();openCfg();toast('Add your API key first.');return}
+  $('#chGo').disabled=true;
+  try{
+    const ch=await resolve(v);
+    if(!S.channels[ch.id])S.channels[ch.id]={...ch,videos:{},watched:{},lastUpdated:null};
+    saveUI(window.scrollY);setAll(false);S.active=ch.id;save();restoreUI();$('#dAdd').close();note=null;render();refresh();
+  }catch(e){toast(e.message)}
+  $('#chGo').disabled=false;
+};
+function openCfg(){$('#key').value=S.key||'';cloudUI();$('#dCfg').showModal()}
+$('#cfg').onclick=openCfg;
+$('#cfgX').onclick=()=>$('#dCfg').close();
+$('#keySave').onclick=()=>{S.key=$('#key').value.trim();save();toast('API key saved.');check(true)};
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#csv').onclick=()=>{
+  const c=cur();if(!c)return;
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const rows=[['Title','URL','Published','Duration','Watched','Status','Views']];
+  Object.entries(c.videos).sort((a,b)=>col.compare(nk(a[1].t),nk(b[1].t))).forEach(([id,v])=>
+    rows.push([v.t,'https://www.youtube.com/watch?v='+id,v.p||'',fmtDur(v.d),c.watched[id]?'Yes':'No',v.x?'No longer public':'Public',v.c!=null?v.c:'']));
+  dl((c.title||'channel').replace(/[^\w-]+/g,'_')+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv');
+};
+$('#bk').onclick=()=>dl('channel-index-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'ytt',version:1,active:S.active,channels:S.channels}),'application/json');
+$('#rs').onclick=()=>$('#rsf').click();
+$('#rsf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(!j||j.app!=='ytt'||typeof j.channels!=='object')throw 0;
+    const n=Object.keys(j.channels).length;
+    if(!confirm(`Restore ${n} channel(s)? Channels with the same ID will be replaced by the backup.`))return;
+    Object.values(j.channels).forEach(c=>c.vdirty=true);Object.assign(S.channels,j.channels);schedSync();if(!cur())S.active=j.active&&S.channels[j.active]?j.active:Object.keys(S.channels)[0];
+    save();restoreUI();render();$('#dCfg').close();toast('Backup restored.');
+  }catch(err){toast('That file is not a valid backup.')}
+};
+$('#rm').onclick=()=>{
+  const c=cur();if(!c)return;
+  if(!confirm(`Remove "${c.title}" and all its watched marks from this browser? Export a backup first if unsure.`))return;
+  cloudDelete(S.active);delete UI[S.active];delete S.channels[S.active];S.active=Object.keys(S.channels)[0]||null;note=null;save();restoreUI();render();restoreScroll();$('#dCfg').close();
+};
+window.addEventListener('resize',()=>document.documentElement.style.setProperty('--hdr',($('#hdr').offsetHeight+8)+'px'));
+/* ---------- Firebase cloud sync ---------- */
+const fb={app:null,auth:null,db:null,user:null},SDK='https://www.gstatic.com/firebasejs/10.12.2/',CH=400;
+let syncing=false,sst;
+const loadJS=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('Could not load Firebase (offline or blocked).'));document.head.appendChild(t)});
+function parseCfg(t){const o={};for(const m of t.matchAll(/["']?(\w+)["']?\s*:\s*["']([^"']*)["']/g))o[m[1]]=m[2];return o}
+function cloudUI(msg,err){
+  const ok=!!(S.fb&&S.fb.apiKey);
+  $('#authBox').hidden=!ok||!!fb.user;$('#outBox').hidden=!fb.user;
+  const st=$('#cstat');st.className='meta'+(err?' err':'');
+  st.textContent=msg||(fb.user?'Signed in as '+fb.user.email+(S.lastSync?'. Last sync: '+new Date(S.lastSync).toLocaleString():'.'):ok?'Config saved. Sign in or create an account.':'Not connected.');
+}
+async function cloudInit(){
+  if(!S.fb||!S.fb.apiKey)return cloudUI();
+  try{
+    if(!window.firebase){await loadJS(SDK+'firebase-app-compat.js');await loadJS(SDK+'firebase-auth-compat.js');await loadJS(SDK+'firebase-firestore-compat.js')}
+    if(!fb.app){fb.app=firebase.initializeApp(S.fb);fb.auth=firebase.auth();fb.db=firebase.firestore();
+      fb.auth.onAuthStateChanged(u=>{fb.user=u;cloudUI();if(u)sync()})}
+  }catch(e){cloudUI(e.message,true)}
+}
+function schedSync(){if(!fb.user)return;clearTimeout(sst);sst=setTimeout(sync,2500)}
+/* watched: id -> signed timestamp (positive = watched, negative = unwatched); newest change wins */
+function mergeW(c,cw){
+  c.wt=c.wt||{};const push={};
+  new Set([...Object.keys(c.watched),...Object.keys(c.wt),...Object.keys(cw)]).forEach(id=>{
+    const l=c.wt[id]!==undefined?c.wt[id]:(c.watched[id]?1:0),r=cw[id]||0;
+    if(Math.abs(r)>Math.abs(l)){c.wt[id]=r;if(r>0)c.watched[id]=1;else delete c.watched[id]}
+    else if(Math.abs(l)>Math.abs(r)){c.wt[id]=l;push[id]=l}
+  });
+  return push;
+}
+async function pushVideos(ref,c){
+  const ids=Object.keys(c.videos),n=Math.ceil(ids.length/CH);
+  for(let i=0;i<n;i++){const o={};ids.slice(i*CH,(i+1)*CH).forEach(k=>o[k]=c.videos[k]);
+    await ref.collection('chunks').doc(String(i)).set(JSON.parse(JSON.stringify({v:o})))}
+  return n;
+}
+async function pullVideos(ref,c){
+  const q=await ref.collection('chunks').get();
+  q.forEach(d=>Object.entries(d.data().v||{}).forEach(([id,o])=>{const l=c.videos[id];if(!l)c.videos[id]=o;else if(l.c==null&&o.c!=null)l.c=o.c}));
+}
+async function syncChannel(col,id,c,cd){
+  const ref=col.doc(id);let push;
+  if(cd){push=mergeW(c,cd.w||{});if(!c.lastUpdated&&cd.lastUpdated)c.lastUpdated=cd.lastUpdated;
+    if((cd.vrev||0)>(c.svrev||0)){await pullVideos(ref,c);c.svrev=cd.vrev}}
+  else push=mergeW(c,{});
+  if(!cd||c.vdirty){
+    const n=await pushVideos(ref,c);c.svrev=Date.now();c.vdirty=false;
+    await ref.set({title:c.title,handle:c.handle||'',uploads:c.uploads,lastUpdated:c.lastUpdated||null,n,vrev:c.svrev,w:push},{merge:true});
+  }else if(Object.keys(push).length)await ref.set({w:push},{merge:true});
+}
+async function sync(){
+  if(!fb.user||syncing)return;syncing=true;cloudUI('Syncing…');
+  const had=S.active;
+  try{
+    const col=fb.db.collection('users').doc(fb.user.uid).collection('channels'),cloud={};
+    (await col.get()).forEach(d=>cloud[d.id]=d.data());
+    for(const id of new Set([...Object.keys(S.channels),...Object.keys(cloud)])){
+      if(!S.channels[id]){const d=cloud[id];S.channels[id]={id,title:d.title,handle:d.handle,uploads:d.uploads,lastUpdated:d.lastUpdated||null,videos:{},watched:{},wt:{}}}
+      await syncChannel(col,id,S.channels[id],cloud[id]);
+    }
+    if(!S.active||!S.channels[S.active])S.active=Object.keys(S.channels)[0]||null;
+    if(S.active!==had)restoreUI();
+    S.lastSync=new Date().toISOString();save();render();cloudUI();check(false);
+  }catch(e){cloudUI('Sync failed: '+e.message,true)}
+  syncing=false;
+}
+async function cloudDelete(id){
+  if(!fb.user)return;
+  try{const ref=fb.db.collection('users').doc(fb.user.uid).collection('channels').doc(id);
+    const q=await ref.collection('chunks').get();for(const d of q.docs)await d.ref.delete();await ref.delete()}
+  catch(e){toast('Cloud delete failed: '+e.message)}
+}
+async function authDo(m){try{await fb.auth[m]($('#em').value.trim(),$('#pw').value);$('#pw').value=''}catch(e){cloudUI(e.message,true)}}
+$('#fbsave').onclick=async()=>{
+  const o=parseCfg($('#fbcfg').value);
+  if(!o.apiKey||!o.projectId){toast('Paste the whole firebaseConfig (it needs apiKey and projectId).');return}
+  S.fb=o;save();$('#fbcfg').value='';
+  if(fb.app)toast('Saved. Reload the page to use the new config.');else await cloudInit();
+  cloudUI();
+};
+$('#si').onclick=()=>authDo('signInWithEmailAndPassword');
+$('#su').onclick=()=>authDo('createUserWithEmailAndPassword');
+$('#so').onclick=()=>fb.auth.signOut();
+$('#syncNow').onclick=sync;
+$('#copyRules').onclick=()=>{navigator.clipboard.writeText($('#rules').textContent).then(()=>toast('Rules copied.'),()=>toast('Press and hold the rules to copy them.'))};
+
+/* ---------- remember where you left off ---------- */
+const UK='ytt:ui:v1';
+let UI={},rst=false,sct;
+try{UI=JSON.parse(localStorage.getItem(UK))||{}}catch(e){}
+function saveUI(y){
+  if(all)return;
+  if(S.active){const o=UI[S.active]||{};
+    UI[S.active]={view,calMonth,calDay,sort,flt,adv,q:query,y:y!=null?y:(o.y||0)}}
+  try{localStorage.setItem(UK,JSON.stringify(UI))}catch(e){}
+}
+function restoreUI(){
+  const u=UI[S.active]||{};
+  view=u.view&&u.view!=='today'?u.view:'list';calMonth=u.calMonth||null;calDay=u.calDay||null;sort=u.sort||'az';flt=u.flt||'all';
+  adv=u.adv||{f:'dur',m:'contains',v:'',c:false};query=u.q||'';
+  $('#sort').value=sort;
+  document.querySelectorAll('#flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===flt));
+  document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  $('#q').value=query;$('#afield').value=adv.f;$('#amode').value=adv.m;$('#aval').value=adv.v;$('#acase').checked=adv.c;
+  $('#aval').placeholder=PH[adv.f];$('#adv').open=!!adv.v;
+}
+function restoreScroll(){
+  const u=UI[S.active],y=(u&&u.y)||0;rst=true;
+  const go=()=>window.scrollTo(0,y);
+  requestAnimationFrame(go);setTimeout(go,250);setTimeout(()=>{go();rst=false},700);
+}
+window.addEventListener('scroll',()=>{if(rst)return;clearTimeout(sct);sct=setTimeout(()=>saveUI(window.scrollY),200)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!rst)saveUI(window.scrollY)});
+window.addEventListener('pagehide',()=>{if(!rst)saveUI(window.scrollY)});
+initStore().then(async()=>{restoreUI();render();restoreScroll();cloudInit();await loadViews();check(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();check(false)}});
+})();
+</script>
+</body>
+</html>
